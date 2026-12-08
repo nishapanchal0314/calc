@@ -55,6 +55,7 @@ tfoot .lbl{font-size:16px;font-weight:700;color:var(--bar-muted)}
 tfoot .tot{text-align:right;font-size:26px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .reset{margin:12px 0 0 4px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:10px 6px;cursor:pointer;text-decoration:underline}
 .reset:focus-visible{outline:3px solid var(--accent);border-radius:6px}
+.hint{margin:12px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -71,6 +72,7 @@ tfoot .tot{text-align:right;font-size:26px;font-weight:800;letter-spacing:-.01em
       <tfoot><tr><td class="lbl" colspan="2">Total amount</td><td class="tot" colspan="2" id="total">₹0.00</td></tr></tfoot>
     </table>
   </div>
+  <p class="hint">Leave Bethak % empty to add the Rate as a flat amount.</p>
   <button class="reset" id="reset" type="button">Clear all values</button>
 </main>
 <script>
@@ -96,7 +98,7 @@ function calc(){
   let total=0;const store={};
   ITEMS.forEach((name,i)=>{
     const rv=document.getElementById("r"+i).value,bv=document.getElementById("b"+i).value;
-    const amt=num(rv)*num(bv)/100;total+=amt;
+    const amt=bv.trim()===""?num(rv):num(rv)*num(bv)/100;total+=amt;
     const el=document.getElementById("a"+i);
     el.textContent=fmt(amt);el.classList.toggle("zero",amt===0);
     store[name]={r:rv,b:bv};
