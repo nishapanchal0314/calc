@@ -56,6 +56,7 @@ tfoot .tot{text-align:right;font-size:26px;font-weight:800;letter-spacing:-.01em
 .reset{margin:12px 0 0 4px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:10px 6px;cursor:pointer;text-decoration:underline}
 .reset:focus-visible{outline:3px solid var(--accent);border-radius:6px}
 .hint{margin:12px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)}
+.na{text-align:center;color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -76,7 +77,8 @@ tfoot .tot{text-align:right;font-size:26px;font-weight:800;letter-spacing:-.01em
   <button class="reset" id="reset" type="button">Clear all values</button>
 </main>
 <script>
-const ITEMS=["Metalic","Yarn","Packing","Expense"];
+const ITEMS=["Metalic","Yarn","Packing","Expense","Cutting"];
+const FLAT=["Cutting"];
 const KEY="rate-bethak-v1";
 const fmt=n=>"₹"+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,""));return isFinite(n)?n:0};
@@ -87,17 +89,17 @@ ITEMS.forEach((name,i)=>{
   const tr=document.createElement("tr");
   tr.innerHTML='<td class="name">'+name+'</td>'+
     '<td><input id="r'+i+'" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="'+name+' rate"></td>'+
-    '<td><input id="b'+i+'" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="'+name+' Bethak percent"></td>'+
+    (FLAT.includes(name)?'<td class="na" aria-label="No Bethak for '+name+'">—</td>':'<td><input id="b'+i+'" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="'+name+' Bethak percent"></td>')+
     '<td class="amt zero" id="a'+i+'">₹0.00</td>';
   body.appendChild(tr);
   const s=saved[name]||{};
   document.getElementById("r"+i).value=s.r||"";
-  document.getElementById("b"+i).value=s.b||"";
+  const bi=document.getElementById("b"+i);if(bi)bi.value=s.b||"";
 });
 function calc(){
   let total=0;const store={};
   ITEMS.forEach((name,i)=>{
-    const rv=document.getElementById("r"+i).value,bv=document.getElementById("b"+i).value;
+    const rv=document.getElementById("r"+i).value,bEl=document.getElementById("b"+i),bv=bEl?bEl.value:"";
     const amt=bv.trim()===""?num(rv):num(rv)*num(bv)/100;total+=amt;
     const el=document.getElementById("a"+i);
     el.textContent=fmt(amt);el.classList.toggle("zero",amt===0);
